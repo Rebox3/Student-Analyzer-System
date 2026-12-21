@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Student Analyzer</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/os.css">
+  <link rel="stylesheet" href="/menu.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/"><span class="brand-mark">SA</span><span>Student Analyzer<small>CLASS RECORDS</small></span></a>
+    <div class="header-tools"><span class="live-dot"></span><span>Local workspace</span><strong id="activeClassLabel">Choose a class</strong></div>
+  </header>
+  <main class="page app-layout">
+    <aside class="menu-panel"><p class="eyebrow">MAIN MENU</p><nav id="mainMenu">
+      <button class="menu-item active" data-view="class"><span>01</span>Select / create class</button>
+      <button class="menu-item" data-view="add"><span>02</span>Enter student marks</button>
+      <button class="menu-item" data-view="records"><span>03</span>View all records</button>
+      <button class="menu-item" data-view="search"><span>04</span>Search student</button>
+      <button class="menu-item" data-view="topper"><span>05</span>Show topper</button>
+      <button class="menu-item" data-view="summary"><span>06</span>Class summary</button>
+      <button class="menu-item" data-view="failed"><span>07</span>Failed students</button>
+      <button class="menu-item" data-view="subjectTopper"><span>08</span>Subject toppers</button>
+      <button class="menu-item" data-view="osAnalysis"><span>09</span>OS process analysis</button>
+      <button class="menu-item" data-view="deleteStudent"><span>10</span>Delete a student</button>
+      <button class="menu-item" data-view="clearRecords"><span>11</span>Clear class records</button>
+      <button class="menu-item" data-view="deleteClass"><span>12</span>Delete a class</button>
+    </nav><div class="menu-note"><span class="live-dot"></span>Connected to local MySQL</div></aside>
+
+    <section class="work-area">
+      <section class="view-panel" data-view="class">
+        <div class="view-heading"><div><p class="eyebrow">01 </p><h1>Select or create a class</h1><p class="muted">Choose a class to load its saved student records.</p></div></div>
+        <div class="panel class-picker"><label class="field-label" for="classSelect">SAVED CLASSES</label><div class="picker-row"><select id="classSelect"><option value="">Choose a class</option></select><button id="newClassBtn" class="button button-primary">＋ Create new class</button></div></div>
+      </section>
+
+      <section class="view-panel" data-view="add" hidden>
+        <div class="view-heading"><div><p class="eyebrow">02 </p><h1>Enter student marks</h1><p class="muted">Add a student and their marks to the active class.</p></div><span class="pill" id="subjectCount">0 subjects</span></div>
+        <section class="panel add-panel"><form id="studentForm" class="student-form"><label>Roll number<input name="rollNo" type="number" min="0" required placeholder="e.g. 104"></label><label class="name-field">Student name<input name="name" required placeholder="Full name"></label><div id="marksFields" class="marks-fields"></div><button class="button button-primary submit-button" type="submit">Save student record <span>→</span></button></form></section>
+      </section>
+
+      <section class="view-panel" data-view="records" hidden>
+        <div class="view-heading"><div><p class="eyebrow">03 </p><h1>Student records</h1><p class="muted">Saved records for the active class.</p></div></div>
+        <section class="panel"><div class="table-scroll"><table><thead id="tableHead"></thead><tbody id="studentRows"></tbody></table></div><div id="noStudents" class="no-data" hidden><span>Nothing here yet</span><p>Add a student to start tracking class performance.</p></div></section>
+      </section>
+
+      <section class="view-panel" data-view="search" hidden>
+        <div class="view-heading"><div><p class="eyebrow">04 </p><h1>Search student</h1><p class="muted">Find a saved student by roll number.</p></div></div>
+        <section class="panel action-panel"><form id="searchForm" class="inline-form"><label>Roll number<input id="searchRoll" type="number" min="0" required placeholder="Enter roll number"></label><button class="button button-primary">Search</button></form><div id="searchResult" class="report-content muted">Search results will appear here.</div></section>
+      </section>
+
+      <section class="view-panel" data-view="topper" hidden>
+        <div class="view-heading"><div><p class="eyebrow">05 </p><h1>Class topper</h1><p class="muted">Student with the highest average in this class.</p></div></div>
+        <section class="panel report-content" id="topperView"></section>
+      </section>
+
+      <section class="view-panel" data-view="summary" hidden>
+        <div class="view-heading"><div><p class="eyebrow">06 </p><h1>Class summary</h1><p class="muted">Average, pass count, and fail count for this class.</p></div></div>
+        <section class="stats-grid summary-grid"><article class="stat-card"><span class="stat-label">STUDENTS</span><strong id="sumStudents">0</strong></article><article class="stat-card"><span class="stat-label">CLASS AVERAGE</span><strong id="sumAverage">0%</strong></article><article class="stat-card"><span class="stat-label">PASSED</span><strong id="sumPassed">0</strong></article><article class="stat-card"><span class="stat-label">FAILED</span><strong id="sumFailed">0</strong></article></section>
+      </section>
+
+      <section class="view-panel" data-view="failed" hidden>
+        <div class="view-heading"><div><p class="eyebrow">07 </p><h1>Failed students</h1><p class="muted">Students with an average below 40%.</p></div></div>
+        <section class="panel"><div class="table-scroll"><table><thead><tr><th>Roll</th><th>Student</th><th>Average</th><th>Status</th></tr></thead><tbody id="failedRows"></tbody></table></div><div id="noFailed" class="no-data" hidden><span>No failed students</span><p>There are no students below 40% in this class.</p></div></section>
+      </section>
+
+      <section class="view-panel" data-view="subjectTopper" hidden>
+        <div class="view-heading"><div><p class="eyebrow">08 </p><h1>Subject toppers</h1><p class="muted">Highest mark for each subject in the active class.</p></div></div>
+        <section class="panel"><div class="table-scroll"><table><thead><tr><th>Subject</th><th>Student</th><th>Mark</th></tr></thead><tbody id="subjectTopperRows"></tbody></table></div><div id="noSubjectToppers" class="no-data" hidden><span>No marks yet</span><p>Add student marks to calculate subject toppers.</p></div></section>
+      </section>
+
+      <section class="view-panel" data-view="osAnalysis" hidden>
+        <div class="view-heading"><div><p class="eyebrow">09 </p><h1>OS Process Analysis</h1><p class="muted">Three worker processes analyze this class and return results through pipes.</p></div><button id="runOsAnalysis" class="button button-primary">Run analysis <span>→</span></button></div>
+        <section class="panel os-panel"><p class="os-description">The workers calculate class average, find the topper, and count students below 40%. Their process IDs and completion status are logged in MySQL.</p><div id="osResults" class="os-results" hidden></div></section>
+      </section>
+
+      <section class="view-panel" data-view="deleteStudent" hidden>
+        <div class="view-heading"><div><p class="eyebrow">10 </p><h1>Delete a student</h1><p class="muted">Removes the student and their marks from the active class.</p></div></div>
+        <section class="panel action-panel"><form id="deleteStudentForm" class="inline-form"><label>Roll number<input id="deleteRoll" type="number" min="0" required placeholder="Enter roll number"></label><button class="button button-danger-light">Delete student</button></form></section>
+      </section>
+
+      <section class="view-panel" data-view="clearRecords" hidden>
+        <div class="view-heading"><div><p class="eyebrow">11 </p><h1>Clear class records</h1><p class="muted">Deletes every student, mark, and analysis record in the active class.</p></div></div>
+        <section class="panel action-panel warning-panel"><p>This keeps the class and its subject list, but removes all student records and marks.</p><button id="clearClassBtn" class="button button-danger-light">Clear all records in this class</button></section>
+      </section>
+
+      <section class="view-panel" data-view="deleteClass" hidden>
+        <div class="view-heading"><div><p class="eyebrow">12 </p><h1>Delete a class</h1><p class="muted">Deletes the class, its subjects, students, marks, and analysis records.</p></div></div>
+        <section class="panel action-panel warning-panel"><p>Choose the active class in menu item 1, then confirm below. This deletion cannot be undone.</p><button id="deleteClassBtn" class="button button-danger-light">Delete active class</button></section>
+      </section>
+    </section>
+  </main>
+
+  <dialog id="classDialog"><form id="classForm" method="dialog"><div class="dialog-head"><div><p class="eyebrow">CLASS SETUP</p><h2>Create a class</h2></div><button type="button" id="closeDialog" class="close-button" aria-label="Close">×</button></div><label class="dialog-label">Class name<input name="name" required placeholder="e.g. Grade 10-A"></label><div class="subject-header"><span>SUBJECTS</span><button id="addSubjectBtn" type="button" class="text-button">＋ Add subject</button></div><div id="subjectInputs"></div><div class="dialog-actions"><button type="button" id="cancelDialog" class="button button-quiet">Cancel</button><button class="button button-primary" type="submit">Create class</button></div></form></dialog>
+  <div id="toast" role="status" class="toast" hidden></div>
+  <script src="/app.js"></script>
+</body>
+</html>
